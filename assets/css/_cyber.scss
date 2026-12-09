@@ -85,6 +85,10 @@ html {
   padding-inline: clamp(1rem, 2.6vw, 2rem);
 }
 
+.container[role="main"]:has(.post) {
+  max-width: none;
+}
+
 .post {
   min-width: 0;
 }
@@ -146,7 +150,11 @@ html {
   p,
   ul,
   ol {
-    max-width: 78ch;
+    max-width: none;
+  }
+
+  p {
+    margin-block: 0 1.25rem;
   }
 
   li + li {
