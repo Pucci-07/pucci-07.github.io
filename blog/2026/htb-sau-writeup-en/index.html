@@ -1,0 +1,327 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Sau | 0xDoom </title> <meta name="author" content="Tchamiye Lidao TCHENDIE"> <meta name="description" content="Cybersecurity student portfolio: write-ups (Hack The Box, TryHackMe, labs), projects and notes on offensive security, Linux and cloud. "> <meta name="keywords" content="cybersecurity, pentest, red team, ctf, write-ups, hack the box, linux, cloud, portfolio"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;family=Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%91%BE&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://pucci-07.github.io/blog/2026/htb-sau-writeup-en/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> 0xDoom </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item active"> <a class="nav-link" href="/blog/">blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/writeups/">write-ups </a> </li> <li class="nav-item "> <a class="nav-link" href="/projects/">projects </a> </li> <li class="nav-item "> <a class="nav-link" href="/repositories/">repositories </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">CV </a> </li> <li class="nav-item "> <a class="nav-link" href="/teaching/">teaching </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">Sau</h1> <p class="post-meta"> Created on December 09, 2026 </p> <p class="post-tags"> <a href="/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a> </p> </header> <article class="post-content"> <div id="markdown-content"> <p><strong>Machine:</strong> <a href="https://app.hackthebox.com/machines/Sau" rel="external nofollow noopener" target="_blank">Sau</a></p> <p><img src="/assets/img/htb-sau-writeups/00-machine-card.png" alt="Sau machine card"></p> <h2 id="summary">Summary</h2> <p>Sau exposes a <code class="language-plaintext highlighter-rouge">request-baskets</code> v1.2.1 service on port 55555, vulnerable to an SSRF (CVE-2023-27163). Using that SSRF to reach the normally filtered port 80 reveals a Maltrail v0.53 instance, vulnerable to an unauthenticated OS command injection in its <code class="language-plaintext highlighter-rouge">username</code> parameter, which gives a reverse shell as <code class="language-plaintext highlighter-rouge">puma</code>. A sudo rule lets <code class="language-plaintext highlighter-rouge">puma</code> run <code class="language-plaintext highlighter-rouge">systemctl status trail.service</code> as root; combined with an outdated systemd (245), this lets us escape through the <code class="language-plaintext highlighter-rouge">less</code> pager and get a root shell.</p> <h2 id="enumeration">Enumeration</h2> <p>Once we have the target IP, we start with an nmap scan:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sCV</span> <span class="nv">$ip</span> <span class="nt">-oN</span> Sau-scan
+</code></pre></div></div> <p><img src="/assets/img/htb-sau-writeups/01-nmap.png" alt="Nmap scan"></p> <p>What we have:</p> <ul> <li>a Linux host</li> <li>port 22: OpenSSH 8.2p1 Ubuntu 4ubuntu0.7 (Ubuntu Linux; protocol 2.0)</li> <li>port 55555: a Golang HTTP server</li> <li>port 80: <strong>filtered</strong> </li> </ul> <p>The service to inspect first is on port 55555. The front end looks like this:</p> <p><img src="/assets/img/htb-sau-writeups/02-request-baskets.png" alt="Request Baskets front end"></p> <p>The footer identifies <strong>request-baskets, version 1.2.1</strong>. Looking for CVEs affecting this version leads to <a href="https://github.com/entr0pie/CVE-2023-27163" rel="external nofollow noopener" target="_blank">CVE-2023-27163</a>.</p> <p>A nuclei scan is run first for confirmation:</p> <p><img src="/assets/img/htb-sau-writeups/03-nuclei.png" alt="Nuclei scan"></p> <p>Nuclei doesn’t flag anything useful here, so the CVE is exploited manually following the public PoC.</p> <h2 id="foothold">Foothold</h2> <h3 id="ssrf-in-request-baskets-cve-2023-27163">SSRF in request-baskets (CVE-2023-27163)</h3> <p>Request-baskets is a web app built to collect and inspect HTTP requests on a dedicated route called a <em>basket</em>. When creating a basket, the user can set a forward URL, and the service does not restrict that target — so a basket can be pointed at a service that is only reachable from localhost, such as the filtered port 80 on this box.</p> <p>Since nmap showed port 80 as filtered (likely a firewall rule restricting it to localhost), a basket forwarding to <code class="language-plaintext highlighter-rouge">http://127.0.0.1:80</code> is used to reach it through the public port 55555:</p> <p><img src="/assets/img/htb-sau-writeups/04-ssrf-poc.png" alt="SSRF PoC output"></p> <p>Browsing the forwarded basket path now reaches the internal web service:</p> <p><img src="/assets/img/htb-sau-writeups/05-maltrail-login.png" alt="Maltrail login exposed via SSRF"></p> <p>The service identified is <strong>Maltrail v0.53</strong>, a traffic-detection / network-security monitoring tool.</p> <h3 id="unauthenticated-rce-in-maltrail-cve-2023-27163--maltrail--054">Unauthenticated RCE in Maltrail (CVE-2023-27163 — Maltrail &lt; 0.54)</h3> <p>Maltrail’s login page doesn’t sanitize the <code class="language-plaintext highlighter-rouge">username</code> parameter before logging it. The server passes the attacker-controlled value to <code class="language-plaintext highlighter-rouge">subprocess.check_output()</code> to log failed login attempts, and since a semicolon in shell scripting separates commands, injecting <code class="language-plaintext highlighter-rouge">; &lt;command&gt;</code> in the username field runs arbitrary commands as the Maltrail process.</p> <p>A public PoC script (<a href="https://github.com/spookier/Maltrail-v0.53-Exploit" rel="external nofollow noopener" target="_blank">Maltrail-v0.53-Exploit</a>) automates this: it takes a listening IP/port and the target URL, builds a malicious username containing a reverse shell one-liner, and submits the login form.</p> <p>A listener is started first:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-lvnp</span> 4444
+</code></pre></div></div> <p>Then the exploit is run against the SSRF-exposed Maltrail login path:</p> <p><img src="/assets/img/htb-sau-writeups/06-exploit-run.png" alt="Running the exploit"></p> <p>And the shell lands:</p> <p><img src="/assets/img/htb-sau-writeups/07-reverse-shell.png" alt="Reverse shell received"></p> <h3 id="shell-stabilization">Shell stabilization</h3> <p>The available Python interpreter is checked:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>which python
+which python2
+which python3
+</code></pre></div></div> <p><img src="/assets/img/htb-sau-writeups/08-which-python.png" alt="Checking for python3"></p> <p><code class="language-plaintext highlighter-rouge">python3</code> is available, so a pty is spawned:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python3 <span class="nt">-c</span> <span class="s2">"import pty ; pty.spawn('/bin/bash')"</span>
+</code></pre></div></div> <p><img src="/assets/img/htb-sau-writeups/09-pty-spawn.png" alt="Spawning a pty"></p> <p>This lands a shell as user <strong>puma</strong>. To finish stabilizing it, <code class="language-plaintext highlighter-rouge">Ctrl+Z</code> is pressed to background the listener, then:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">stty </span>raw <span class="nt">-echo</span><span class="p">;</span> <span class="nb">fg</span>
+</code></pre></div></div> <p><img src="/assets/img/htb-sau-writeups/10-stty-raw.png" alt="Stabilized shell"></p> <p>The shell is now fully interactive, and <code class="language-plaintext highlighter-rouge">user.txt</code> is readable from <code class="language-plaintext highlighter-rouge">/home/puma</code>.</p> <h2 id="privilege-escalation">Privilege Escalation</h2> <p>Checking which accounts have a real shell:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep </span>bash /etc/passwd
+</code></pre></div></div> <p><img src="/assets/img/htb-sau-writeups/11-passwd-bash.png" alt="Accounts with a bash shell"></p> <p>Only <code class="language-plaintext highlighter-rouge">root</code> and <code class="language-plaintext highlighter-rouge">puma</code> have shell access, confirming <code class="language-plaintext highlighter-rouge">puma</code> is the only foothold user. Listing <code class="language-plaintext highlighter-rouge">/home/puma</code>:</p> <p><img src="/assets/img/htb-sau-writeups/12-home-puma.png" alt="Home directory of puma"></p> <p>Reviewing Maltrail’s configuration, since that was the exploited service:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /opt/maltrail/maltrail.conf
+</code></pre></div></div> <p><img src="/assets/img/htb-sau-writeups/13-maltrail-conf.png" alt="Maltrail configuration"></p> <p>Two accounts (<code class="language-plaintext highlighter-rouge">admin</code> and <code class="language-plaintext highlighter-rouge">local</code>) share the same hash, which corresponds to the known default <code class="language-plaintext highlighter-rouge">changeme!</code> password — but it doesn’t help escalate locally (no matching system user), and trying it for <code class="language-plaintext highlighter-rouge">root</code> fails:</p> <p><img src="/assets/img/htb-sau-writeups/14-su-root-fail.png" alt="su root with changeme fails"></p> <h3 id="sudo-rights">sudo rights</h3> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-l</span>
+</code></pre></div></div> <p><img src="/assets/img/htb-sau-writeups/15-sudo-l.png" alt="sudo -l output"></p> <p><code class="language-plaintext highlighter-rouge">puma</code> can run <code class="language-plaintext highlighter-rouge">/usr/bin/systemctl status trail.service</code> as root, with no password required.</p> <p>Searching the filesystem for <code class="language-plaintext highlighter-rouge">trail.service</code> doesn’t surface anything directly useful to tamper with, but <code class="language-plaintext highlighter-rouge">systemctl status</code> itself is a known escalation vector when paired with an outdated <code class="language-plaintext highlighter-rouge">systemd</code>/<code class="language-plaintext highlighter-rouge">less</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nt">--version</span>
+</code></pre></div></div> <p><img src="/assets/img/htb-sau-writeups/16-systemd-version.png" alt="Vulnerable systemd version"></p> <h3 id="systemctl-status--less-pager-escape-gtfobins">systemctl status / less pager escape (GTFOBins)</h3> <p>A <code class="language-plaintext highlighter-rouge">systemd</code> version before 247 can let a sudo-permitted <code class="language-plaintext highlighter-rouge">systemctl status</code> command launch <code class="language-plaintext highlighter-rouge">less</code> as a pager when the output is long enough to require paging. Once inside <code class="language-plaintext highlighter-rouge">less</code> with root privileges, a shell can be spawned from the pager itself:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> /usr/bin/systemctl status trail.service
+</code></pre></div></div> <p>Then, inside the pager:</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>!bash
+</code></pre></div></div> <p><img src="/assets/img/htb-sau-writeups/17-root-shell.png" alt="Root shell obtained"></p> <p><code class="language-plaintext highlighter-rouge">id</code> confirms <code class="language-plaintext highlighter-rouge">uid=0(root) gid=0(root) groups=0(root)</code> — root access obtained, and <code class="language-plaintext highlighter-rouge">root.txt</code> is readable from <code class="language-plaintext highlighter-rouge">/root</code>.</p> <h2 id="flags">Flags</h2> <ul> <li>User: <code class="language-plaintext highlighter-rouge">HTB{REDACTED}</code> </li> <li>Root: <code class="language-plaintext highlighter-rouge">HTB{REDACTED}</code> </li> </ul> <h2 id="takeaways">Takeaways</h2> <ul> <li> <strong>SSRF via forwarding services</strong> (request-baskets) can be used to pivot into services that are only meant to be reachable from localhost — network segmentation by firewall alone isn’t enough if a forwarding proxy sits on the edge.</li> <li> <strong>Unsanitized input passed to a shell</strong> (Maltrail logging a raw username through <code class="language-plaintext highlighter-rouge">subprocess.check_output()</code>) is a classic unauthenticated RCE pattern; any user-controlled value reaching a shell call must be strictly validated or passed as an argument list, never string-interpolated.</li> <li> <strong>Sudo rules around <code class="language-plaintext highlighter-rouge">systemctl status</code></strong> are not as harmless as they look: an outdated systemd/less combination turns a “read-only” status command into a full privilege escalation path (GTFOBins-documented). Keeping systemd patched and restricting sudo to specific unit names/flags reduces this risk.</li> </ul> </div> </article> <br> <hr> <br> <h2 class="text-3xl font-semibold mb-4 mt-12">Enjoy Reading This Article?</h2> <p class="mb-2">Here are some more articles you might like to read next:</p> <ul class="list-disc pl-7 my-3 space-y-2 marker:text-[var(--global-theme-color)]"> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/" target="_blank" rel="noopener noreferrer">Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra</a> <svg width="1rem" height="1rem" viewbox="0 0 30 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path> </svg> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2" target="_blank" rel="noopener noreferrer">Displaying External Posts on Your al-folio Blog</a> <svg width="1rem" height="1rem" viewbox="0 0 30 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path> </svg> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/htb-sau-writeup-fr/">Sau</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/htb-baby-writeup-fr/">Baby — Write-up (FR)</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/htb-baby-writeup-en/">Baby — Write-up (EN)</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/thm-attacktive-directory-writeup-fr/">Write-up TryHackMe Attacktive Directory</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/thm-attacktive-directory-writeup-en/">TryHackMe Attacktive Directory Write-up</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/htb-timelapse-writeup-fr/">Write-up HTB Timelapse</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/htb-timelapse-writeup-en/">HTB Timelapse Write-up</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/htb-knife-writeup-fr/">Write-up HTB Knife</a> </li> </ul> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Tchamiye Lidao TCHENDIE. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. Photos from <a href="https://unsplash.com" target="_blank" rel="external nofollow noopener">Unsplash</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "nav-write-ups",
+          title: "write-ups",
+          description: "Cybersecurity write-ups, grouped by platform and target.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/writeups/";
+          },
+        },{id: "nav-projects",
+          title: "projects",
+          description: "A growing collection of your cool projects.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/projects/";
+          },
+        },{id: "nav-repositories",
+          title: "repositories",
+          description: "Edit the `_data/repositories.yml` and change the `github_users` and `github_repos` lists to include your own GitHub profile and repositories.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/repositories/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "This is a description of the page. You can modify it in &#39;_pages/cv.md&#39;. You can also change or remove the top pdf download button.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-teaching",
+          title: "teaching",
+          description: "Course materials, schedules, and resources for classes taught.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/teaching/";
+          },
+        },{id: "post-sau",
+        
+          title: "Sau",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-sau-writeup-fr/";
+          
+        },
+      },{id: "post-sau",
+        
+          title: "Sau",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-sau-writeup-en/";
+          
+        },
+      },{id: "post-baby-write-up-fr",
+        
+          title: "Baby — Write-up (FR)",
+        
+        description: "Une ou deux phrases : le sujet de la box/room et la technique clé.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-baby-writeup-fr/";
+          
+        },
+      },{id: "post-baby-write-up-en",
+        
+          title: "Baby — Write-up (EN)",
+        
+        description: "One or two sentences: what this box/room is about and the key technique.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-baby-writeup-en/";
+          
+        },
+      },{id: "post-write-up-tryhackme-attacktive-directory",
+        
+          title: "Write-up TryHackMe Attacktive Directory",
+        
+        description: "Parcours de la room Attacktive Directory : reconnaissance AD, compte Kerberos sans pré-authentification, partage SMB et privilèges de réplication.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/thm-attacktive-directory-writeup-fr/";
+          
+        },
+      },{id: "post-tryhackme-attacktive-directory-write-up",
+        
+          title: "TryHackMe Attacktive Directory Write-up",
+        
+        description: "An Attacktive Directory walkthrough: AD reconnaissance, a Kerberos account without pre-authentication, an SMB share, and replication privileges.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/thm-attacktive-directory-writeup-en/";
+          
+        },
+      },{id: "post-write-up-htb-timelapse",
+        
+          title: "Write-up HTB Timelapse",
+        
+        description: "Parcours détaillé sur Timelapse : partages SMB, certificat WinRM, secrets exposés dans l’historique PowerShell et configuration LAPS.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-timelapse-writeup-fr/";
+          
+        },
+      },{id: "post-htb-timelapse-write-up",
+        
+          title: "HTB Timelapse Write-up",
+        
+        description: "A detailed Timelapse walkthrough: SMB shares, WinRM certificates, exposed PowerShell history, and LAPS permissions.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-timelapse-writeup-en/";
+          
+        },
+      },{id: "post-write-up-htb-knife",
+        
+          title: "Write-up HTB Knife",
+        
+        description: "Retour d’expérience sur la machine Knife : reconnaissance web, ancienne version de développement de PHP et permissions sudo trop larges.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-knife-writeup-fr/";
+          
+        },
+      },{id: "post-htb-knife-write-up",
+        
+          title: "HTB Knife Write-up",
+        
+        description: "A walkthrough of the Knife machine, covering web reconnaissance, an old PHP development build, and overly broad sudo permissions.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-knife-writeup-en/";
+          
+        },
+      },{id: "post-basic-sql-injection-hackviser-lab",
+        
+          title: "Basic SQL Injection — Hackviser Lab",
+        
+        description: "Bypassing a SQL-injection-vulnerable login page on a Hackviser lab, retrieving a target user&#39;s email address.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/sqli-hackviser/";
+          
+        },
+      },{id: "post-command-injection-practice-dns-lookup-tool",
+        
+          title: "Command Injection Practice — DNS Lookup Tool",
+        
+        description: "Bypassing a blacklist-based WAF on a vulnerable DNS lookup tool to achieve command injection and read source code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/command-injection-practice/";
+          
+        },
+      },{id: "post-write-up-htb-devhub-season-11",
+        
+          title: "Write-up HTB DevHub (Season 11)",
+        
+        description: "RCE sur MCPJam Inspector, mouvement latéral via Jupyter/websocat et privilege escalation root via un endpoint caché d&#39;un serveur MCP interne.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-devhub-writeup-fr/";
+          
+        },
+      },{id: "post-htb-devhub-write-up-season-11",
+        
+          title: "HTB DevHub Write-up (Season 11)",
+        
+        description: "RCE on MCPJam Inspector, lateral movement via Jupyter/websocat, and root privilege escalation through a hidden endpoint on an internal MCP server.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/htb-devhub-writeup-en/";
+          
+        },
+      },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "news-ipnet-jpope-2026-first-place",
+          title: 'IPNET JPOPE 2026 — First Place',
+          description: "",
+          section: "News",handler: () => {
+              window.location.href = "/news/ipnet-jpope-2026-first-place/";
+            },},{id: "projects-honeypot-project",
+          title: 'Honeypot project',
+          description: "AI-powered honeypot that captured a real attacker session — IPNET JPOPE 2026, first place",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/1_project/";
+            },},{id: "teachings-sql-injection-amp-database-enumeration",
+          title: 'SQL Injection &amp;amp; Database Enumeration',
+          description: "A hands-on course on identifying and exploiting SQL injection vulnerabilities, with a focus on systematic database enumeration across MySQL, PostgreSQL, MSSQL, Oracle, and SQLite.",
+          section: "Teachings",handler: () => {
+              window.location.href = "/teachings/sql-injection-enumeration/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%74%63%68%65%6E%64%69%65%79%76%65%73@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Pucci-07", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/tchamiye-lidao-tchendie-881228374", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/feed.xml", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
