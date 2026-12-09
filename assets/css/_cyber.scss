@@ -85,7 +85,7 @@ html {
   padding-inline: clamp(1rem, 2.6vw, 2rem);
 }
 
-.container[role="main"]:has(.post) {
+.container[role="main"]:has(.post):not(:has(.writeups-page)) {
   max-width: none;
 }
 
@@ -472,11 +472,18 @@ a {
 
   .writeup-card {
     min-width: 0;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
 
     &:hover {
       border-color: var(--cy-red);
       box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--cy-red) 50%, transparent);
     }
+  }
+
+  .col {
+    display: flex;
   }
 
   .writeup-card__image {
@@ -522,6 +529,9 @@ a {
   }
 
   .writeup-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     padding: 1.25rem;
   }
 
@@ -535,7 +545,8 @@ a {
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
-    margin-top: 1rem;
+    margin-top: auto;
+    padding-top: 1rem;
   }
 
   .writeup-language-link {
