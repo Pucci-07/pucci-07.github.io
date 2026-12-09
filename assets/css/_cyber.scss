@@ -85,7 +85,7 @@ html {
   padding-inline: clamp(1rem, 2.6vw, 2rem);
 }
 
-.container[role="main"]:has(.post):not(:has(.writeups-page)) {
+.container[role="main"]:has(.post) {
   max-width: none;
 }
 
@@ -473,7 +473,7 @@ a {
   .writeup-card {
     min-width: 0;
     display: flex;
-    height: 100%;
+    height: 36rem;
     flex-direction: column;
 
     &:hover {
@@ -484,6 +484,21 @@ a {
 
   .col {
     display: flex;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 17rem));
+    justify-content: start;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  .row > .col {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
   }
 
   .writeup-card__image {
@@ -533,6 +548,21 @@ a {
     flex: 1;
     flex-direction: column;
     padding: 1.25rem;
+  }
+
+  .writeup-card__body h3,
+  .writeup-card__body > p:not(.writeup-card__meta) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+  }
+
+  .writeup-card__body h3 {
+    -webkit-line-clamp: 2;
+  }
+
+  .writeup-card__body > p:not(.writeup-card__meta) {
+    -webkit-line-clamp: 4;
   }
 
   .writeup-card__meta {
