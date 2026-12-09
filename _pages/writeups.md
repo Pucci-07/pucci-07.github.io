@@ -30,7 +30,7 @@ description: Cybersecurity write-ups, grouped by platform and target.
       <div class="col mb-4">
         <article class="writeup-card">
           <div class="writeup-card__image">
-            <img src="{{ machine_post.writeup_image | relative_url }}" alt="{{ machine_post.title | escape }}" loading="lazy">
+            <img src="{{ machine_post.writeup_image | relative_url }}" alt="{{ machine_post.writeup_title | default: machine_post.title | escape }}" width="1600" height="900" loading="lazy" decoding="async">
             <div class="writeup-card__fallback" aria-hidden="true">&gt; TARGET: {{ machine_post.title | escape }}</div>
           </div>
           <div class="writeup-card__body">

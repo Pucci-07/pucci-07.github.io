@@ -1,13 +1,18 @@
 ---
 layout: post
-title: "Sau"
-date: 2026-12-09
+title: "Sau — Write-up (EN)"
+date: 2026-12-09 12:00:00
+description: "A walkthrough of the Sau machine, covering SSRF through Request Baskets, Maltrail exploitation, and a systemd privilege escalation."
+tags: [htb, writeup, linux, ssrf, privesc]
+categories: [Write-ups]
 writeup_id: htb-sau
-lang: en
-platform: "Hack The Box"
-difficulty: Easy
-os: Linux
-cover: /assets/img/htb-sau-writeups/00-machine-card.png
+writeup_platform: Hack The Box
+writeup_title: Sau
+writeup_language: en
+writeup_difficulty: Easy
+writeup_image: assets/img/htb-sau-writeups/00-machine-card.png
+giscus_comments: true
+related_posts: false
 ---
 
 Author : https://profile.hackthebox.com/profile/019c56c9-a8f8-721d-ad7b-fd7b3dd2f9de?utm_medium=copy_url
