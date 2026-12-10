@@ -95,6 +95,8 @@ html {
 
 .post {
   min-width: 0;
+  max-width: 72rem;
+  margin-inline: auto;
 }
 
 .post > .post-header {
