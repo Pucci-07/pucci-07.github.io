@@ -85,10 +85,6 @@ html {
   padding-inline: clamp(1rem, 2.6vw, 2rem);
 }
 
-.container[role="main"]:has(.post) {
-  max-width: none;
-}
-
 .container[role="main"]:has(.writeups-page) {
   max-width: none;
 }
@@ -97,6 +93,11 @@ html {
   min-width: 0;
   max-width: 72rem;
   margin-inline: auto;
+}
+
+.post:has(.writeups-page) {
+  max-width: none;
+  margin-inline: 0;
 }
 
 .post > .post-header {
