@@ -477,6 +477,57 @@ a {
     color: var(--global-text-color-light);
   }
 
+  .writeup-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--global-card-bg-color) 72%, transparent);
+  }
+
+  .writeup-filters[hidden] {
+    display: none;
+  }
+
+  .writeup-filter {
+    display: grid;
+    min-width: 10rem;
+    flex: 1 1 10rem;
+    gap: 0.35rem;
+
+    label {
+      color: var(--global-text-color-light);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--global-divider-color);
+      border-radius: 8px;
+      background-color: var(--global-card-bg-color);
+      color: var(--global-text-color);
+    }
+  }
+
+  .writeup-results,
+  .writeup-empty {
+    margin: 0 0 1rem;
+    color: var(--global-text-color-light);
+    font-size: 0.9rem;
+  }
+
+  .writeup-empty {
+    padding: 1rem;
+    border: 1px dashed var(--global-divider-color);
+    border-radius: 10px;
+  }
+
   .writeup-card {
     min-width: 0;
     display: flex;
@@ -491,6 +542,10 @@ a {
 
   .col {
     display: flex;
+  }
+
+  .col.is-filtered-out {
+    display: none;
   }
 
   .row {
