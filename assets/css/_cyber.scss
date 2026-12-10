@@ -86,7 +86,7 @@ html {
 }
 
 .container[role="main"]:has(.post) {
-  max-width: 50rem;
+  max-width: none;
 }
 
 .container[role="main"]:has(.writeups-page) {
@@ -182,12 +182,6 @@ html {
     max-width: 100%;
     height: auto;
     border-radius: 10px;
-  }
-
-  &:has(img[src*="-writeups/"]) img {
-    display: block;
-    max-width: 85%;
-    margin-inline: auto;
   }
 }
 
@@ -767,10 +761,6 @@ footer.sticky-bottom {
     .writeup-card__image img {
       height: 10rem;
     }
-  }
-
-  .post-content:has(img[src*="-writeups/"]) img {
-    max-width: 100%;
   }
 
   .social .contact-icons {
