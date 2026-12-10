@@ -13,12 +13,48 @@ description: Cybersecurity write-ups, grouped by platform and target.
 {% assign writeup_posts = site.posts | where_exp: "post", "post.writeup_id != nil" %}
 {% assign platforms = writeup_posts | group_by_exp: "post", "post.writeup_platform" | sort_natural: "name" %}
 
+  <div class="writeup-filters" data-writeup-filters hidden>
+    <div class="writeup-filter">
+      <label for="writeup-platform-filter">Platform</label>
+      <select id="writeup-platform-filter" data-filter="platform">
+        <option value="">All platforms</option>
+        {% for platform in platforms %}
+          <option value="{{ platform.name | slugify }}">{{ platform.name | escape }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="writeup-filter">
+      <label for="writeup-difficulty-filter">Difficulty</label>
+      <select id="writeup-difficulty-filter" data-filter="difficulty">
+        <option value="">All difficulties</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+        <option value="insane">Insane</option>
+        <option value="unspecified">Not specified</option>
+      </select>
+    </div>
+    <div class="writeup-filter">
+      <label for="writeup-os-filter">Operating system</label>
+      <select id="writeup-os-filter" data-filter="os">
+        <option value="">All systems</option>
+        <option value="linux">Linux</option>
+        <option value="windows">Windows</option>
+        <option value="web">Web</option>
+        <option value="other">Other / not specified</option>
+      </select>
+    </div>
+  </div>
+  <p class="writeup-results" data-writeup-results role="status" aria-live="polite"></p>
+  <p class="writeup-empty" data-writeup-empty hidden>No write-ups match these filters.</p>
+
 {% for platform in platforms %}
 {% assign platform_id = platform.name | slugify %}
-<a id="{{ platform_id }}" href="#{{ platform_id }}">
 
-<h2 class="category">{{ platform.name }}</h2>
-</a>
+<div class="writeup-platform-group" data-platform-group="{{ platform_id }}">
+  <a id="{{ platform_id }}" href="#{{ platform_id }}">
+    <h2 class="category">{{ platform.name }}</h2>
+  </a>
 
 {% assign machines = platform.items | group_by_exp: "post", "post.writeup_id" | sort_natural: "name" %}
 
@@ -27,8 +63,16 @@ description: Cybersecurity write-ups, grouped by platform and target.
       {% assign machine_post = machine.items | first %}
       {% assign english_posts = machine.items | where: "writeup_language", "en" %}
       {% assign french_posts = machine.items | where: "writeup_language", "fr" %}
+      {% assign machine_os = "other" %}
+      {% if machine_post.tags contains "linux" %}
+        {% assign machine_os = "linux" %}
+      {% elsif machine_post.tags contains "windows" %}
+        {% assign machine_os = "windows" %}
+      {% elsif machine_post.tags contains "web" %}
+        {% assign machine_os = "web" %}
+      {% endif %}
       <div class="col mb-4">
-        <article class="writeup-card">
+        <article class="writeup-card" data-platform="{{ machine_post.writeup_platform | slugify }}" data-difficulty="{{ machine_post.writeup_difficulty | default: 'unspecified' | slugify }}" data-os="{{ machine_os }}">
           <div class="writeup-card__image">
             <img src="{{ machine_post.writeup_image | relative_url }}" alt="{{ machine_post.writeup_title | default: machine_post.title | escape }}" width="1600" height="900" loading="lazy" decoding="async">
             <div class="writeup-card__fallback" aria-hidden="true">&gt; TARGET: {{ machine_post.title | escape }}</div>
@@ -50,6 +94,7 @@ description: Cybersecurity write-ups, grouped by platform and target.
       </div>
     {% endfor %}
   </div>
+</div>
 {% endfor %}
 </div>
 

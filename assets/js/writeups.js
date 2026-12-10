@@ -5,10 +5,48 @@
   let scanlineTimer;
 
   document.querySelectorAll(".writeup-card__image img").forEach((image) => {
-    image.addEventListener("error", () => {
-      image.closest(".writeup-card__image")?.classList.add("has-image-error");
-    });
+    const showFallback = () => image.closest(".writeup-card__image")?.classList.add("has-image-error");
+
+    image.addEventListener("error", showFallback);
+    if (image.complete && image.naturalWidth === 0) {
+      showFallback();
+    }
   });
+
+  const filters = document.querySelector("[data-writeup-filters]");
+  if (filters) {
+    const cards = Array.from(document.querySelectorAll(".writeup-card"));
+    const results = document.querySelector("[data-writeup-results]");
+    const emptyState = document.querySelector("[data-writeup-empty]");
+
+    const updateResults = () => {
+      const selected = Object.fromEntries(
+        Array.from(filters.querySelectorAll("[data-filter]")).map((filter) => [filter.dataset.filter, filter.value])
+      );
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const matches = Object.entries(selected).every(([key, value]) => !value || card.dataset[key] === value);
+        card.closest(".col")?.classList.toggle("is-filtered-out", !matches);
+        if (matches) {
+          visibleCount += 1;
+        }
+      });
+
+      document.querySelectorAll("[data-platform-group]").forEach((group) => {
+        group.hidden = !Array.from(group.querySelectorAll(".writeup-card")).some(
+          (card) => !card.closest(".col")?.classList.contains("is-filtered-out")
+        );
+      });
+
+      results.textContent = `${visibleCount} write-up${visibleCount === 1 ? "" : "s"} found`;
+      emptyState.hidden = visibleCount > 0;
+    };
+
+    filters.addEventListener("change", updateResults);
+    filters.hidden = false;
+    updateResults();
+  }
 
   document.addEventListener("keydown", (event) => {
     const target = event.target;
