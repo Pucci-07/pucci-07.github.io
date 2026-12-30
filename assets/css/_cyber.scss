@@ -85,7 +85,7 @@ html {
   padding-inline: clamp(1rem, 2.6vw, 2rem);
 }
 
-.container[role="main"]:has(.post) {
+.container[role="main"]:has(.post):not(:has(.profile)) {
   max-width: none;
 }
 
