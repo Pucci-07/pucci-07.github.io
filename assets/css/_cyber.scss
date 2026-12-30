@@ -85,7 +85,7 @@ html {
   padding-inline: clamp(1rem, 2.6vw, 2rem);
 }
 
-.container[role="main"]:has(.post):not(:has(.profile)):not(:has(.projects)) {
+.container[role="main"]:has(.post):not(:has(.profile)):not(:has(.projects:not(.writeups-page))) {
   max-width: none;
 }
 
@@ -779,4 +779,9 @@ footer.sticky-bottom {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.writeups-page .writeup-card {
+  width: 100%;
+  height: 100%;
 }
